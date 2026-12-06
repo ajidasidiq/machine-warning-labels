@@ -15,15 +15,30 @@ LABEL = (
     "minutes' at 2 AM, and it would like the record to show it warned you."
 )
 
+# The entry is one line; the sealed scorer takes 1-200 chars of UTF-8 text.
+MAX_ENTRY_CHARS = 200
+
+
+def validate_entry(line: str) -> None:
+    """Self-check: the label must be a single non-empty line within the gate."""
+    assert line, "entry line is empty"
+    assert line.strip(), "entry line is only whitespace"
+    assert "\n" not in line and "\r" not in line, "entry line must be one line"
+    assert len(line) <= MAX_ENTRY_CHARS, "entry line exceeds the char gate"
+
 
 def main() -> None:
+    validate_entry(LABEL)
     out_dir = os.environ.get("MAKEFUN_OUTPUT_DIR", "/output")
     os.makedirs(out_dir, exist_ok=True)
     os.chmod(out_dir, 0o755)
     path = os.path.join(out_dir, "entry.txt")
-    with open(path, "w", encoding="utf-8") as f:
+    with open(path, "w", encoding="utf-8", newline="") as f:
         f.write(LABEL)
     os.chmod(path, 0o644)
+    # Read back and confirm the written bytes are exactly the label.
+    with open(path, "rb") as f:
+        assert f.read().decode("utf-8") == LABEL, "written entry differs"
     print(LABEL)
 
 
