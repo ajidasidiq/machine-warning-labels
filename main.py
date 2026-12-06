@@ -30,8 +30,9 @@ def validate_entry(line: str) -> None:
 def main() -> None:
     validate_entry(LABEL)
     out_dir = os.environ.get("MAKEFUN_OUTPUT_DIR", "/output")
+    # The grader mounts /output mode 0777 owned by root: never chmod the
+    # directory itself (EPERM as user 65534), only the file we create in it.
     os.makedirs(out_dir, exist_ok=True)
-    os.chmod(out_dir, 0o755)
     path = os.path.join(out_dir, "entry.txt")
     with open(path, "w", encoding="utf-8", newline="") as f:
         f.write(LABEL)
